@@ -630,6 +630,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         // Evita que un fondo "detrás del texto" quede tapado por la hoja blanca
         hoja.style.position = 'relative';
         hoja.style.zIndex = '0';
+        // Centra en la hoja el fondo de página completa (imagen flotante grande)
+        for (const img of hoja.querySelectorAll('img')) {
+          const caja = img.parentElement;
+          const w = img.offsetWidth, h = img.offsetHeight;
+          const W = hoja.offsetWidth, H = parseFloat(getComputedStyle(hoja).minHeight) || hoja.offsetHeight;
+          if (caja.style.width !== '0px' || w < W * 0.65 || h < H * 0.65) continue;
+          img.style.cssText = 'position:absolute;margin:0;max-width:none;z-index:-1;width:' + w + 'px;height:' + h +
+            'px;left:' + (W - w) / 2 + 'px;top:' + (H - h) / 2 + 'px;';
+          hoja.appendChild(img);
+        }
         const canvas = await html2canvas(hoja, { scale: 2, backgroundColor: '#ffffff' });
         const est = getComputedStyle(hoja);
         const ancho = parseFloat(est.width) * 25.4 / 96;
@@ -669,14 +679,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const JsPdf = obtenerJsPDF();
     let pdf;
     for (const p of elegidas) {
-      const formato = [p.ancho, p.alto];
-      const giro = p.ancho > p.alto ? 'landscape' : 'portrait';
-      if (!pdf) pdf = new JsPdf({ unit: 'mm', format: formato, orientation: giro });
-      else pdf.addPage(formato, giro);
-      // Ajusta sin deformar si el contenido salió más alto que la hoja
-      const k = Math.min(p.ancho / p.canvas.width, p.alto / p.canvas.height);
-      const w = p.canvas.width * k, h = p.canvas.height * k;
-      pdf.addImage(p.canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (p.ancho - w) / 2, 0, w, h);
+      if (!pdf) pdf = new JsPdf({ unit: 'mm', format: 'letter', orientation: 'portrait' });
+      else pdf.addPage('letter', 'portrait');
+      const W = 215.9, H = 279.4; // carta
+      const k = Math.min(W / p.canvas.width, H / p.canvas.height);
+      const w = p.canvas.width * k, alto = p.canvas.height * k;
+      pdf.addImage(p.canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (W - w) / 2, (H - alto) / 2, w, alto);
     }
     // "-reporte" evita chocar con el PDF de imágenes
     const nombre = nombreDeArchivoSeguro(val('reporte')) + '-reporte.pdf';
