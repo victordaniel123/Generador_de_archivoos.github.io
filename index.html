@@ -553,7 +553,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     .btn-pdfword:hover{ background:#C06F1E; }
     #panelPaginas{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:14px; }
     #panelPaginas[hidden]{ display:none; }
-    .pag-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; margin:12px 0; }
+    .pag-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:12px; margin:12px 0; }
     .pag{ display:block; border:2px solid var(--line); border-radius:6px; padding:6px; cursor:pointer; font-size:13px; }
     .pag:has(input:checked){ border-color:var(--teal); }
     .pag canvas{ display:block; width:100%; height:auto; margin-bottom:6px; box-shadow:0 0 0 1px var(--line); }
@@ -609,7 +609,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       doc.render(datos);
       const blob = doc.getZip().generate({ type: 'blob' });
 
-      descargarArchivo(blob, nombreDeArchivoSeguro(datos.reporte) + '.docx');
       await docx.renderAsync(blob, oculto, oculto, {
         inWrapper: false, breakPages: true,
         ignoreLastRenderedPageBreak: false, useBase64URL: true
@@ -654,7 +653,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         const item = document.createElement('label');
         item.className = 'pag';
         item.innerHTML = '<input type="checkbox" checked value="' + i + '">Página ' + (i + 1);
-        item.prepend(p.canvas);
         grid.appendChild(item);
       });
       panel.hidden = false;
